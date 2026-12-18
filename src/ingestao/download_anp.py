@@ -1,37 +1,77 @@
 #%%
-from datetime import date
+import hashlib
+from datetime import date, datetime
+
 import requests
+
 from src import config
+from src.ingestao.controle import buscar_ultimo_hash, registrar_execucao
 from src.log import criar_logger
 # %%
-logger =  criar_logger('ingestao')
+logger = criar_logger('ingestao')
 
-CABECALHOS = {'User-Agent': 'Mozilla/5.0'}
+CABELHOS = {'User-Agent': 'Mozilla/5.0'}
 
-def baixar_arquivo_anp():
-    config.PASTA_BRONZE.mkdir(parents=True, exist_ok=True)
-
-    nome_arquivo = f'semanal_estados_{date.today():%Y-%m-%d}.xlsx'
-    destino = config.PASTA_BRONZE / nome_arquivo
-
-    logger.info('Iniciando download da ANP')
-
+def baixar_conteudo():
     resposta =  requests.get(
-        config.URL_ANP_SEMANAL_ESTADOS,
-        headers=CABECALHOS,
-        timeout=60,
-    )
+    config.URL_ANP_SEMANAL_ESTADOS,
+    headers=CABELHOS,
+    timeout=60,
+)
     resposta.raise_for_status()
 
-    conteudo =  resposta.content
+    conteudo = resposta.content
     if not conteudo.startswith(b'PK'):
-        raise ValueError('O conteúdo baixo não é um arquivo .xlsx válido')
+        raise ValueError('O conteúdo baixado não é um arquivo .xlsx válido')
+    return conteudo
 
+def calcular_hash(conteudo):
+    return hashlib.sha256(conteudo).hexdigest()
+
+def salvar_arquivo(conteudo):
+    config.PASTA_BRONZE.mkdir(parents=True, exist_ok=True)
+    nome_arquivo= f'semanal_estados_{date.today():%Y-%m-%d}.xlsx'
+    destino = config.PASTA_BRONZE /  nome_arquivo
     destino.write_bytes(conteudo)
-    logger.info('Arquivo salvo em %s (%d bytes)', destino.name, len(conteudo))
     return destino
 
-if __name__ =='__main__':
-    baixar_arquivo_anp()
-    
-    
+def executar_ingestao():
+    inicio = datetime.now()
+    logger.info('Iniciando ingestão da ANP')
+
+    try:
+        conteudo = baixar_conteudo()
+        hash_atual = calcular_hash(conteudo)
+        logger.info('Download concluído (%d bytes)', len(conteudo))
+
+        if hash_atual == buscar_ultimo_hash():
+            logger.info('Arquivo idêntico ao da última carga. Nada novo para salvar.')
+            registrar_execucao(
+                iniciado_em=inicio,
+                status='SEM_ALTERACAO',
+                hash_sha256=hash_atual,
+                tamanho_bytes=len(conteudo),
+            )
+            return None
+        
+        destino = salvar_arquivo(conteudo)
+        registrar_execucao(
+            iniciado_em=inicio,
+            status='SUCESSO',
+            nome_arquivo=destino.name,
+            hash_sha256=hash_atual,
+            tamanho_bytes=len(conteudo),
+        )
+        logger.info('Arquivo novo salvo em %s', destino.name)
+        return destino
+    except Exception as erro:
+        logger.exception('Falha na ingestão')
+        registrar_execucao(
+            iniciado_em=inicio,
+            status='FALHA', 
+            mensagem_erro=str(erro)[:1000]
+        )
+        raise
+if __name__ == '__main__':
+    executar_ingestao()
+# %%
