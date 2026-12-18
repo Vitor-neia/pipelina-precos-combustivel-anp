@@ -46,3 +46,6 @@ e de como o pipeline trata cada uma.
 
 ## P08 – Nomes de colunas com acento e espaços
 **Decisão:** Renomear para snake_case sem acento na Silver (ver dicionário de dados).
+
+## P09 - A URL da ANP é fixa e o arquivo é substituído a cada semana com o histórico completo
+**Decisão** Baixar sempre do mesmo endereço, salvar com a data do downlooad no nome e usar hash para detectar se o conteúdo mudou.
