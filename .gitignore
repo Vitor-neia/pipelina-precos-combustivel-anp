@@ -7,7 +7,7 @@
 __pycache__/
 .ipynb_checkpoints/
 
-# Dados (mantém só a estrutura das pastas)
+# Dados 
 data/bronze/*
 !data/bronze/.gitkeep
 data/silver/*

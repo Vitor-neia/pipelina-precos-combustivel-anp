@@ -62,3 +62,31 @@ e de como o pipeline trata cada uma.
 - Hash diferente → o arquivo é salvo em `data/bronze/` com a data e a hora do download no nome e o status é `SUCESSO`.
 
 **Por quê:** evita processar e armazenar arquivos repetidos sem precisar abrir a planilha, e torna o pipeline idempotente (rodar várias vezes na mesma semana não gera duplicidade).
+
+
+### Formato Parquet na camada Silver
+
+**Contexto:** a ANP disponibiliza os dados em .xlsx, um formato pesado, lento para ler e que não guarda os tipos das colunas de forma confiável (os preços chegaram como texto por causa do "-").
+
+**Decisão:** a camada Silver é gravada em Parquet.
+
+**Por quê:**
+- A planilha original tem 12,8 MB; o mesmo conteúdo em Parquet, já tratado e com 26 colunas (contra 18 do original), ocupa 2,1 MB, cerca de 6 vezes menor.
+- O Parquet preserva os tipos (datas, decimais, inteiros, booleanos), então quem lê a Silver não precisa converter nada de novo.
+- A leitura é muito mais rápida que a do .xlsx, o que acelera as etapas seguintes do pipeline.
+
+### Marcar períodos atípicos em vez de removê-los
+
+**Contexto:** a ANP informa períodos em que a coleta foi feita em condições diferentes: amostra alternada entre Grupos A e B (30/07 a 30/12/2017) e greve dos caminhoneiros (27/05 a 02/06/2018).
+
+**Decisão:** essas linhas permanecem na base, com as colunas `semana_atipica` (verdadeiro/falso) e `motivo_atipico`.
+
+**Por quê:** os dados são reais, apenas coletados de forma diferente. Remover é uma decisão irreversível; marcar permite que cada análise escolha incluir ou excluir esses períodos. O mesmo vale para `tem_distribuicao`, que indica as linhas com preço de distribuição (disponível só até agosto de 2020).
+
+### Reconstrução completa da Silver a cada execução
+
+**Contexto:** a ANP republica o arquivo com o histórico completo a cada atualização, e não apenas a semana nova.
+
+**Decisão:** a cada execução, a Silver é recriada inteira a partir do arquivo mais recente da Bronze, sobrescrevendo o Parquet anterior.
+
+**Por quê:** é a abordagem mais simples e segura para essa fonte: qualquer correção que a ANP faça em semanas antigas é incorporada automaticamente, e não há risco de duplicar linhas. A carga incremental fica para a camada Gold (Fase 6), onde o banco precisa receber só as semanas novas.
