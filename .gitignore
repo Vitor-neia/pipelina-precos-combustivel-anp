@@ -2,6 +2,7 @@
 .venv
 .vscode/
 data/bronze/
+data/silver/*
 __pycache__/
 logs/*
 !logs/.gitkeep
