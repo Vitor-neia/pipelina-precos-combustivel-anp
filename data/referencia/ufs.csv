@@ -1,0 +1,28 @@
+estado_anp,uf_nome,uf_sigla,codigo_ibge
+ACRE,Acre,AC,12
+ALAGOAS,Alagoas,AL,27
+AMAPA,Amapá,AP,16
+AMAZONAS,Amazonas,AM,13
+BAHIA,Bahia,BA,29
+CEARA,Ceará,CE,23
+DISTRITO FEDERAL,Distrito Federal,DF,53
+ESPIRITO SANTO,Espírito Santo,ES,32
+GOIAS,Goiás,GO,52
+MARANHAO,Maranhão,MA,21
+MATO GROSSO,Mato Grosso,MT,51
+MATO GROSSO DO SUL,Mato Grosso do Sul,MS,50
+MINAS GERAIS,Minas Gerais,MG,31
+PARA,Pará,PA,15
+PARAIBA,Paraíba,PB,25
+PARANA,Paraná,PR,41
+PERNAMBUCO,Pernambuco,PE,26
+PIAUI,Piauí,PI,22
+RIO DE JANEIRO,Rio de Janeiro,RJ,33
+RIO GRANDE DO NORTE,Rio Grande do Norte,RN,24
+RIO GRANDE DO SUL,Rio Grande do Sul,RS,43
+RONDONIA,Rondônia,RO,11
+RORAIMA,Roraima,RR,14
+SANTA CATARINA,Santa Catarina,SC,42
+SAO PAULO,São Paulo,SP,35
+SERGIPE,Sergipe,SE,28
+TOCANTINS,Tocantins,TO,17
