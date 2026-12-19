@@ -13,11 +13,12 @@ def buscar_ultimo_hash():
     SELECT hash_sha256
     FROM controle.ingestao_execucoes
     WHERE status = 'SUCESSO'
+      AND fonte = :fonte
     ORDER BY iniciado_em DESC
     LIMIT 1
     ''')
     with engine.connect() as conexao:
-        return conexao.execute(consulta).scalar()
+        return conexao.execute(consulta, {'fonte': FONTE}).scalar()
 
 
 def registrar_execucao(

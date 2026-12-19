@@ -1,6 +1,6 @@
 #%%
 import hashlib
-from datetime import date, datetime
+from datetime import datetime
 
 import requests
 
@@ -10,12 +10,12 @@ from src.log import criar_logger
 # %%
 logger = criar_logger('ingestao')
 
-CABELHOS = {'User-Agent': 'Mozilla/5.0'}
+CABECALHOS = {'User-Agent': 'Mozilla/5.0'}
 
 def baixar_conteudo():
     resposta =  requests.get(
     config.URL_ANP_SEMANAL_ESTADOS,
-    headers=CABELHOS,
+    headers=CABECALHOS,
     timeout=60,
 )
     resposta.raise_for_status()
@@ -30,7 +30,7 @@ def calcular_hash(conteudo):
 
 def salvar_arquivo(conteudo):
     config.PASTA_BRONZE.mkdir(parents=True, exist_ok=True)
-    nome_arquivo= f'semanal_estados_{date.today():%Y-%m-%d}.xlsx'
+    nome_arquivo= f'semanal_estados_{datetime.now():%Y-%m-%d_%H%M%S}.xlsx'
     destino = config.PASTA_BRONZE /  nome_arquivo
     destino.write_bytes(conteudo)
     return destino
@@ -66,11 +66,15 @@ def executar_ingestao():
         return destino
     except Exception as erro:
         logger.exception('Falha na ingestão')
-        registrar_execucao(
-            iniciado_em=inicio,
-            status='FALHA', 
-            mensagem_erro=str(erro)[:1000]
-        )
+        try:
+            registrar_execucao(
+                iniciado_em=inicio,
+                status='FALHA',
+                mensagem_erro=str(erro)[:1000],
+            )
+        except Exception:
+            # Sem banco, a falha fica só no log; o erro original segue no raise abaixo
+            logger.exception('Não foi possível registrar a falha no banco')
         raise
 if __name__ == '__main__':
     executar_ingestao()
