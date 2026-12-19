@@ -19,7 +19,7 @@ ARQUIVO_PRECOS = config.PASTA_SILVER / 'precos_semanais.parquet'
 ARQUIVOS_FALTANTES = config.PASTA_SILVER / 'semanas_faltantes.parquet'
 
 def buscar_arquivo_bronze_mais_recente():
-    arquivos = sorted(config.PASTA_BRONZE.glob('semanal_estados_????-??-??.xlsx'))
+    arquivos = sorted(config.PASTA_BRONZE.glob('semanal_estados_????-??-??*.xlsx'))
     if not arquivos:
         raise FileNotFoundError('Nenhum arquivo encontrado na camada Bronze')
     return arquivos[-1]
